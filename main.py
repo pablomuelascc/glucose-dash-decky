@@ -76,6 +76,7 @@ class Plugin:
         self.reading, self.error, self.overlay_error = None, None, None
         self.menu_open, self.show_until, self.next_show = False, 0, 0
         self.wake = asyncio.Event()
+        self.loop = asyncio.get_running_loop()
         self.stopping = threading.Event()
         self.thread = threading.Thread(target=self._overlay_thread, daemon=True)
         self.thread.start()
@@ -83,8 +84,8 @@ class Plugin:
             self._reload_if_changed()
             await self._poll_once()
             self.wake.clear()
-            try:
-                await asyncio.wait_for(self.wake.wait(), POLL_S)
+            try:  # after a failure (e.g. Wi-Fi not back yet after sleep) try again sooner
+                await asyncio.wait_for(self.wake.wait(), 10 if self.error else POLL_S)
             except asyncio.TimeoutError:
                 pass
 
@@ -154,7 +155,11 @@ class Plugin:
 
     def _overlay_thread(self):
         overlay = None
+        last = time.time()
         while not self.stopping.wait(1.0):  # redraw every second: keeps the "minutes ago" right and survives redraws
+            if time.time() - last > 5:  # the clock jumped: the Deck was asleep, read the glucose now
+                self.loop.call_soon_threadsafe(self.wake.set)
+            last = time.time()
             try:
                 if overlay is None:
                     from xoverlay import Overlay
