@@ -15,6 +15,16 @@ Menu in English or Spanish, following Steam's language. Readings once a minute. 
 
 **Not a medical device.** Readings can be late or missing: don't make treatment decisions from them.
 
+> **Beta.** Not yet tested on a Steam Deck. If the badge does not show over your game, the plugin menu shows the
+> error: please open an issue with it.
+
+## Install
+1. In Decky: Settings › General › enable **Developer mode**.
+2. Settings › Developer › **Install Plugin from URL**, and paste the ZIP link from the
+   [latest release](https://github.com/pablomuelascc/glucose-dash-decky/releases/latest)
+   (or download the ZIP and use *Install Plugin from ZIP*).
+3. Open the Quick Access Menu (…) › Glucose Dash, choose your source, **Save and test**.
+
 ## How it draws over games
 A small transparent X11 window tagged `GAMESCOPE_EXTERNAL_OVERLAY`, the same technique as
 [OverLaid](https://github.com/TheLogicMaster/OverLaid), drawn with libX11 through Python's `ctypes`: no native binary.
@@ -37,5 +47,12 @@ y fija mientras estés bajo si quieres.
 
 **Fuentes:** Nightscout · LibreLinkUp (FreeStyle Libre, cuenta que sigue) · Dexcom Share · servidor web de
 xDrip+ / Juggluco en un móvil en la misma WiFi. Menú en español o inglés según el idioma de Steam.
+
+> **Beta.** Aún sin probar en una Steam Deck.
+
+**Instalar:** en Decky, Ajustes › General › activa el **modo desarrollador**; luego Ajustes › Desarrollador ›
+**Instalar plugin desde URL** con el enlace del ZIP de la
+[última versión](https://github.com/pablomuelascc/glucose-dash-decky/releases/latest). Después, menú de acceso
+rápido (…) › Glucose Dash › elige tu fuente › **Guardar y probar**.
 
 **No es un producto sanitario.** Las lecturas pueden llegar tarde o faltar: no tomes decisiones de tratamiento con ellas.
