@@ -123,9 +123,12 @@ class Overlay:
         """Show the shapes from glucose_layout.badge in the top-right corner."""
         x, dpy, win, gc = self.x, self.dpy, self.win, self.gc
         w, h = size
-        if self.size != size:
-            x.XMoveResizeWindow(dpy, win, self.screen_w - w - margin, margin, w, h)
-            self.size = size
+        # gamescope ignores where an overlay window is placed (it showed at top-left), so the window covers
+        # the whole screen, transparent and click-through, and the badge is drawn at the top-right inside it
+        ox, oy = self.screen_w - w - margin, margin
+        if self.size is None:
+            x.XMoveResizeWindow(dpy, win, 0, 0, self.screen_w, self.screen_h)
+            self.size = (self.screen_w, self.screen_h)
         if not self.shown:
             x.XMapRaised(dpy, win)
             self.shown = True
@@ -135,17 +138,19 @@ class Overlay:
             if kind == "round":
                 _, rx, ry, rw, rh, r, argb = op
                 x.XSetForeground(dpy, gc, argb)
+                rx, ry = rx + ox, ry + oy
                 x.XFillRectangle(dpy, win, gc, rx + r, ry, rw - 2 * r, rh)
                 x.XFillRectangle(dpy, win, gc, rx, ry + r, rw, rh - 2 * r)
                 for cx, cy in ((rx, ry), (rx + rw - 2 * r, ry), (rx, ry + rh - 2 * r), (rx + rw - 2 * r, ry + rh - 2 * r)):
                     x.XFillArc(dpy, win, gc, cx, cy, 2 * r, 2 * r, 0, 360 * 64)
             elif kind == "rect":
                 _, rx, ry, rw, rh, rgb = op
+                rx, ry = rx + ox, ry + oy
                 x.XSetForeground(dpy, gc, 0xFF000000 | rgb)
                 x.XFillRectangle(dpy, win, gc, round(rx), round(ry), max(1, round(rw)), max(1, round(rh)))
             elif kind == "poly":
                 _, pts, rgb = op
-                arr = (XPoint * len(pts))(*[XPoint(px, py) for px, py in pts])
+                arr = (XPoint * len(pts))(*[XPoint(round(px + ox), round(py + oy)) for px, py in pts])
                 x.XSetForeground(dpy, gc, 0xFF000000 | rgb)
                 x.XFillPolygon(dpy, win, gc, arr, len(pts), CONVEX, COORD_ORIGIN)
         x.XFlush(dpy)
