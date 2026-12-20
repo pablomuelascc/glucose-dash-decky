@@ -1,0 +1,11 @@
+{
+  "name": "Glucose Dash",
+  "author": "Pablo Muelas",
+  "flags": [],
+  "api_version": 1,
+  "publish": {
+    "tags": ["overlay", "health", "diabetes"],
+    "description": "Your CGM glucose in the top-right corner while you play: always on screen or every 5, 10 or 15 minutes. Nightscout, LibreLinkUp (FreeStyle Libre), Dexcom Share or xDrip+/Juggluco. English and Spanish. Not a medical device.",
+    "image": "https://pablomuelas.cc/glucose-dash/og.png"
+  }
+}
