@@ -1,6 +1,6 @@
 {
   "name": "glucose-dash-decky",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "description": "Your CGM glucose in the corner of the screen while you play (Nightscout, LibreLinkUp, Dexcom Share, xDrip+/Juggluco)",
   "type": "module",
   "scripts": {

@@ -74,6 +74,7 @@ class Plugin:
         self.llu = src.LibreLinkUp(os.path.join(decky.DECKY_PLUGIN_SETTINGS_DIR, "librelinkup_session.json"))
         self.dexcom = src.Dexcom()
         self.reading, self.error, self.overlay_error = None, None, None
+        self.last_scan = 0
         self.menu_open, self.show_until, self.next_show = False, 0, 0
         self.wake = asyncio.Event()
         self.loop = asyncio.get_running_loop()
@@ -124,7 +125,20 @@ class Plugin:
         if s["source"] == "dexcom":
             return self.dexcom.fetch(s["dx_user"], s["dx_password"], s["dx_region"])
         if s["source"] == "xdrip":
-            return src.xdrip(s["xdrip_host"])
+            try:
+                return src.xdrip(s["xdrip_host"])
+            except src.SourceError as e:
+                # the phone does not answer: it may have a new address on the Wi-Fi. Look for it, at most every 2 min
+                if not str(e).startswith("network") or time.time() - self.last_scan < 120:
+                    raise
+                self.last_scan = time.time()
+                found = src.find_xdrip(s["xdrip_host"])
+                if not found or found == s["xdrip_host"]:
+                    raise
+                decky.logger.info(f"xDrip+ found at {found} (was {s['xdrip_host']})")
+                s["xdrip_host"] = found
+                self._write()
+                return src.xdrip(found)
         return src.nightscout(s["ns_url"], s["ns_token"])
 
     async def _poll_once(self):
