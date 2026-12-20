@@ -56,4 +56,5 @@ cli/
 cli/*
 cli/decky
 
-.direnv/*.zip
+.direnv/
+*.zip
