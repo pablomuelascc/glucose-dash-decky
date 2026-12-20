@@ -69,11 +69,8 @@ class Plugin:
     async def _main(self):
         self.path = os.path.join(decky.DECKY_PLUGIN_SETTINGS_DIR, "settings.json")
         self.settings = dict(DEFAULTS)
-        try:
-            with open(self.path) as f:
-                self.settings.update({k: v for k, v in json.load(f).items() if k in DEFAULTS})
-        except (OSError, ValueError):
-            pass
+        self.mtime = None
+        self._reload_if_changed()
         self.llu = src.LibreLinkUp(os.path.join(decky.DECKY_PLUGIN_SETTINGS_DIR, "librelinkup_session.json"))
         self.dexcom = src.Dexcom()
         self.reading, self.error, self.overlay_error = None, None, None
@@ -83,6 +80,7 @@ class Plugin:
         self.thread = threading.Thread(target=self._overlay_thread, daemon=True)
         self.thread.start()
         while not self.stopping.is_set():
+            self._reload_if_changed()
             await self._poll_once()
             self.wake.clear()
             try:
@@ -104,6 +102,19 @@ class Plugin:
         with open(self.path, "w") as f:
             json.dump(self.settings, f)
         os.chmod(self.path, 0o600)
+        self.mtime = os.path.getmtime(self.path)
+
+    def _reload_if_changed(self):
+        """settings.json edited from outside (e.g. from a PC over SSH): take it within a minute."""
+        try:
+            m = os.path.getmtime(self.path)
+            if m == self.mtime:
+                return
+            with open(self.path) as f:
+                self.settings.update({k: type(DEFAULTS[k])(v) for k, v in json.load(f).items() if k in DEFAULTS})
+            self.mtime = m
+        except (OSError, ValueError, TypeError):
+            pass
 
     def _fetch(self):
         s = self.settings

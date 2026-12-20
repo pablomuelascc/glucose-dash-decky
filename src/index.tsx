@@ -69,6 +69,7 @@ function Content() {
   const [s, setS] = useState<Settings | null>(null);
   const [status, setStatus] = useState<Status | null>(null);
   const [draft, setDraft] = useState<Partial<Settings>>({});
+  const [pasteError, setPasteError] = useState("");
 
   useEffect(() => {
     getSettings().then(setS);
@@ -88,6 +89,19 @@ function Content() {
         value={String(draft[key] ?? (password ? "" : s[key] ?? ""))}
         onChange={(e) => setDraft({ ...draft, [key]: e.target.value })}
       />
+      <ButtonItem layout="below" onClick={async () => {
+        // The on-screen keyboard has no paste key: read what was copied (e.g. in a Steam chat).
+        try {
+          const clip = (await navigator.clipboard.readText()).trim();
+          if (clip) setDraft({ ...draft, [key]: clip });
+          else setPasteError(t("The clipboard is empty", "No hay nada copiado"));
+        } catch (e) {
+          setPasteError(t("Can't read the clipboard: ", "No puedo leer lo copiado: ") + String(e));
+        }
+      }}>
+        {t("Paste", "Pegar")}
+      </ButtonItem>
+      {pasteError && <div style={{ color: "#ff9500", fontSize: "0.8em" }}>{pasteError}</div>}
     </PanelSectionRow>
   );
   const saved = (has?: boolean) => (has ? t("Saved. Leave empty to keep it.", "Guardada. Déjala vacía para no cambiarla.") : "");
