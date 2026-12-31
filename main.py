@@ -131,8 +131,8 @@ class Plugin:
                 # the phone does not answer: it may have a new address on the Wi-Fi. Look for it, at most every 2 min
                 if not str(e).startswith("network") or time.time() - self.last_scan < 120:
                     raise
+                found = src.find_xdrip()  # raises "no network" if the Deck is offline: that does not count as a scan
                 self.last_scan = time.time()
-                found = src.find_xdrip(s["xdrip_host"])
                 if not found or found == s["xdrip_host"]:
                     raise
                 decky.logger.info(f"xDrip+ found at {found} (was {s['xdrip_host']})")

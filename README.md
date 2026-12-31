@@ -7,7 +7,7 @@ staying on screen while you are low if you want.
 ![corner badge](assets/vista_esquina.png)
 
 **Sources:** Nightscout · LibreLinkUp (FreeStyle Libre, follower account) · Dexcom Share (G6/G7/ONE+) ·
-xDrip+ / Juggluco web server on a phone on the same Wi-Fi.
+xDrip+ / Juggluco web server on a phone on the same Wi-Fi, or on the phone's own hotspot (no internet needed).
 
 Menu in English or Spanish, following Steam's language. Readings once a minute. Passwords stay on the Deck
 (`~/homebrew/settings/Glucose Dash/`) and only go to the service you choose. Part of

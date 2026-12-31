@@ -100,21 +100,18 @@ def xdrip(host):
     return parse_entries(text)
 
 
-def find_xdrip(old_host=""):
-    """The router gave the phone another address: try every address of the same home network (x.y.z.1-254)
-    on xDrip+/Juggluco's port and return the first one that answers with readings, or None."""
+def find_xdrip():
+    """The phone has another address (new router lease, or the Deck is on the phone's own hotspot): try every
+    address of the network the Deck is on now (x.y.z.1-254) on xDrip+/Juggluco's port and return the first one
+    that answers with readings, or None. Needs no internet."""
     import socket
     from concurrent.futures import ThreadPoolExecutor
-    m = re.search(r"(\d+\.\d+\.\d+)\.\d+", old_host or "")
-    if m:
-        prefix = m.group(1)
-    else:  # no old address: use the Deck's own network
-        sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as sock:
         try:
             sock.connect(("192.0.2.1", 9))  # no packet is sent; it only picks the outgoing interface
-            prefix = sock.getsockname()[0].rsplit(".", 1)[0]
-        finally:
-            sock.close()
+        except OSError:
+            raise SourceError("no network")
+        prefix = sock.getsockname()[0].rsplit(".", 1)[0]
 
     def probe(i):
         host = f"{prefix}.{i}"

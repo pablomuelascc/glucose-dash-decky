@@ -57,7 +57,7 @@ function StatusRow({ s, unit }: { s: Status | null; unit: string }) {
   return (
     <PanelSectionRow>
       <div style={{ fontSize: "1.4em", fontWeight: "bold" }}>{text}</div>
-      {s.error && <div style={{ color: "#ff9500", fontSize: "0.85em" }}>{s.error}</div>}
+      {s.error && <div style={{ color: "#ff9500", fontSize: "0.85em" }}>{s.error === "no network" ? t("The Deck has no network. Connect it to the phone's hotspot or the same Wi-Fi.", "La Deck no está en ninguna red. Conéctala a la zona Wi-Fi del móvil o a la misma Wi-Fi.") : s.error}</div>}
       {s.overlay_error && (
         <div style={{ color: "#ff3b30", fontSize: "0.85em" }}>{t("Overlay: ", "Superposición: ") + s.overlay_error}</div>
       )}

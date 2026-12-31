@@ -81,7 +81,9 @@ def _arrow(cx, cy, size, angle_deg, rgb):
 
 def badge(mgdl, direction, minutes_old, unit="mgdl", low=70, high=180, scale=1.0):
     """Shapes and (width, height) of the badge. mgdl None = no reading ("--").
-    Readings older than 10 min turn gray and show their age in minutes (12')."""
+    From 10 min old it turns gray and shows its age (12'); from 15 min it is "--": too old to trust."""
+    if minutes_old is not None and minutes_old >= 15:
+        mgdl = None
     pad, h = 8 * scale, 30 * scale
     stale = mgdl is None or minutes_old is None or minutes_old >= 10
     rgb = GRAY if stale else color_for(mgdl, low, high)
@@ -100,7 +102,7 @@ def badge(mgdl, direction, minutes_old, unit="mgdl", low=70, high=180, scale=1.0
         x += size
     if stale and mgdl is not None and minutes_old is not None:
         x += 8 * scale
-        ops, w = _text(f"{min(minutes_old, 99)}'", x, pad + h * 0.45, h * 0.55, GRAY)
+        ops, w = _text(f"{minutes_old}'", x, pad + h * 0.45, h * 0.55, GRAY)
         body += ops
         x += w
     width, height = round(x + pad), round(h + 2 * pad)
@@ -115,4 +117,5 @@ if __name__ == "__main__":  # self-check
     assert badge(250, "Flat", 1)[0][1][5] == PURPLE and badge(50, None, 1)[0][1][5] == RED
     assert badge(120, None, 14)[0][1][5] == GRAY and text_for(153, "mmol") == "8.5"
     assert len([o for o in badge(None, None, None)[0] if o[0] == "rect"]) == 2  # "--"
+    assert badge(150, "Flat", 14) != badge(None, None, None) == badge(150, "Flat", 15)
     print("ok")
